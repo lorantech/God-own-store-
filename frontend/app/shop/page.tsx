@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState, Suspense } from 'react'
+import { useEffect, useMemo, useRef, useState, Suspense } from 'react'
 import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
@@ -12,15 +12,21 @@ import { categories as defaultCategories } from '@/lib/utils'
 import { demoByCategory, demoProducts } from '@/lib/categoryCatalog'
 import { staggerContainer } from '@/lib/animations'
 
+const PAGE_SIZE = 24
+
 function ShopContent() {
   const searchParams = useSearchParams()
   const categoryFilter = searchParams.get('category')
   const [products, setProducts] = useState<Product[]>([])
   const [categoryNames, setCategoryNames] = useState<string[]>(defaultCategories)
   const [loading, setLoading] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [hasMore, setHasMore] = useState(false)
+  const [loadMoreError, setLoadMoreError] = useState('')
   const [selectedCategory, setSelectedCategory] = useState(categoryFilter || 'all')
   const [heroIndex, setHeroIndex] = useState(0)
   const prefersReduced = useReducedMotion()
+  const requestId = useRef(0)
 
   useEffect(() => {
     api.get('/api/categories').then((d: Category[]) => {
@@ -33,18 +39,52 @@ function ShopContent() {
   }, [categoryFilter])
 
   useEffect(() => {
+    const currentRequestId = ++requestId.current
     setLoading(true)
-    const endpoint =
-      selectedCategory === 'all' ? '/api/products' : `/api/products?category=${encodeURIComponent(selectedCategory)}`
+    setHasMore(false)
+    setLoadMoreError('')
+    const params = new URLSearchParams({ limit: String(PAGE_SIZE), skip: '0' })
+    if (selectedCategory !== 'all') params.set('category', selectedCategory)
     api
-      .get(endpoint)
+      .get(`/api/products?${params.toString()}`)
       .then((data) => {
+        if (requestId.current !== currentRequestId) return
         const demo = demoByCategory(selectedCategory)
-        setProducts(Array.isArray(data) && data.length > 0 ? data : demo)
+        const results = Array.isArray(data) ? data : []
+        setProducts(results.length > 0 ? results : demo)
+        setHasMore(results.length === PAGE_SIZE)
       })
-      .catch(() => setProducts(demoByCategory(selectedCategory)))
-      .finally(() => setLoading(false))
+      .catch(() => {
+        if (requestId.current === currentRequestId) setProducts(demoByCategory(selectedCategory))
+      })
+      .finally(() => {
+        if (requestId.current === currentRequestId) setLoading(false)
+      })
   }, [selectedCategory])
+
+  const loadMore = async () => {
+    const currentRequestId = requestId.current
+    const params = new URLSearchParams({
+      limit: String(PAGE_SIZE),
+      skip: String(products.length),
+    })
+    if (selectedCategory !== 'all') params.set('category', selectedCategory)
+    setLoadingMore(true)
+    setLoadMoreError('')
+    try {
+      const data = await api.get(`/api/products?${params.toString()}`)
+      if (requestId.current !== currentRequestId) return
+      const results = Array.isArray(data) ? data : []
+      setProducts((current) => [...current, ...results])
+      setHasMore(results.length === PAGE_SIZE)
+    } catch (error) {
+      if (requestId.current === currentRequestId) {
+        setLoadMoreError(error instanceof Error ? error.message : 'Unable to load more products.')
+      }
+    } finally {
+      if (requestId.current === currentRequestId) setLoadingMore(false)
+    }
+  }
 
   const heroImages = useMemo(() => {
     const fromProducts = products.map((p) => p.images?.[0]).filter((x): x is string => !!x)
@@ -121,16 +161,31 @@ function ShopContent() {
         ) : products.length === 0 ? (
           <div className="text-center text-textSecondary">No products found in this category yet.</div>
         ) : (
-          <motion.div
-            variants={prefersReduced ? {} : staggerContainer}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-          >
-            {products.map((product) => (
-              <ProductCard key={product._id} product={product} />
-            ))}
-          </motion.div>
+          <>
+            <motion.div
+              variants={prefersReduced ? {} : staggerContainer}
+              initial="hidden"
+              animate="visible"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+            >
+              {products.map((product) => (
+                <ProductCard key={product._id} product={product} />
+              ))}
+            </motion.div>
+            {hasMore && (
+              <div className="text-center mt-12">
+                <button
+                  type="button"
+                  onClick={loadMore}
+                  disabled={loadingMore}
+                  className="font-cinzel text-xs tracking-widest uppercase px-8 py-3 border border-gold/40 text-gold hover:bg-gold hover:text-buttonText transition-colors disabled:opacity-60"
+                >
+                  {loadingMore ? 'Loading...' : 'Load More'}
+                </button>
+                {loadMoreError && <p role="alert" className="text-red-400 text-sm mt-3">{loadMoreError}</p>}
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

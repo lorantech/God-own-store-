@@ -7,10 +7,13 @@ import GoldButton from '@/components/ui/GoldButton'
 import { FaChevronDown } from 'react-icons/fa'
 
 const heroImages = [
-  '/hero-images/hero-background.jpeg',
-  '/hero-images/hero background.png',
-  '/hero-images/hero backgroundo.png',
-  '/hero-images/logo.png',
+  '/hero-images/image-1.webp',
+  '/hero-images/image-2.webp',
+  '/hero-images/image-3.webp',
+  '/hero-images/image-4.webp',
+  '/hero-images/image-5.webp',
+  '/hero-images/image-6.webp',
+  '/hero-images/image-7.webp',
 ]
 
 export default function HeroSection() {

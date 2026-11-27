@@ -15,4 +15,9 @@ const ProductSchema = new mongoose.Schema({
   published: { type: Boolean, default: true }
 }, { timestamps: true });
 
+ProductSchema.index({ published: 1, createdAt: -1, _id: -1 });
+ProductSchema.index({ category: 1, published: 1, createdAt: -1, _id: -1 });
+ProductSchema.index({ featured: 1, published: 1, createdAt: -1, _id: -1 });
+ProductSchema.index({ category: 1, variantGroup: 1, published: 1 });
+
 module.exports = mongoose.model('Product', ProductSchema);

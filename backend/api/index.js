@@ -1,4 +1,25 @@
 require('dotenv').config();
+
+// Validate required production configuration. The local backend/.env is gitignored
+// and is never deployed, so these must be set in the hosting provider (e.g. Vercel)
+// project environment variables.
+const REQUIRED_ENV = ['MONGO_URI', 'JWT_SECRET'];
+const missing = REQUIRED_ENV.filter((key) => !process.env[key]);
+const isProduction = process.env.VERCEL || process.env.NODE_ENV === 'production';
+if (missing.length && isProduction) {
+  console.error(
+    `Missing required production environment variables: ${missing.join(
+      ', '
+    )}. Set them in your hosting provider (e.g. Vercel) and redeploy.`,
+  );
+}
+if (!process.env.FRONTEND_URL && isProduction) {
+  console.warn(
+    'FRONTEND_URL is not set in production. CORS falls back to allowing *.vercel.app origins only; ' +
+      'set FRONTEND_URL if you use a custom domain.',
+  );
+}
+
 const express = require('express');
 const serverless = require('serverless-http');
 const cors = require('cors');

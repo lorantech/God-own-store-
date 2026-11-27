@@ -11,7 +11,25 @@ router.get('/', async (req, res, next) => {
     if (featured === 'true') filter.featured = true;
     if (group) filter.variantGroup = group;
     if (admin !== 'true') filter.published = { $ne: false };
-    const products = await Product.find(filter).sort({ createdAt: -1 });
+    const query = Product.find(filter).sort({ createdAt: -1, _id: -1 }).lean();
+
+    if (req.query.limit !== undefined) {
+      const limit = Number(req.query.limit);
+      if (!Number.isInteger(limit) || limit < 1) {
+        return res.status(400).json({ message: 'limit must be a positive integer' });
+      }
+      query.limit(Math.min(limit, 60));
+    }
+
+    if (req.query.skip !== undefined) {
+      const skip = Number(req.query.skip);
+      if (!Number.isInteger(skip) || skip < 0) {
+        return res.status(400).json({ message: 'skip must be a non-negative integer' });
+      }
+      query.skip(skip);
+    }
+
+    const products = await query;
     res.json(products);
   } catch (error) {
     next(error);
