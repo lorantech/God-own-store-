@@ -11,7 +11,7 @@ export default function ContactPage() {
           <div className="space-y-4">
             <div className="flex items-start gap-3">
               <FaMapMarkerAlt className="text-gold mt-1" />
-              <p className="text-textSecondary">1, Obanikoro Street, Lagos Island</p>
+              <p className="text-textSecondary">No 7, Idoluwo Street, Lagos Island (ask of Dayo)</p>
             </div>
           </div>
         </div>

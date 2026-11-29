@@ -7,7 +7,7 @@ const messages = [
   'Welcome to GODS OWN STORE',
   'Dealer in All Kind of Jewelries',
   '📞 07032835379 / 08163126896',
-  '📍 1, Obanikoro Street, Lagos Island',
+  '📍 No 7, Idoluwo Street, Lagos Island (ask of Dayo)',
   'Jewelry · Xuping · Stainless Steel · Customised Jewelry',
 ]
 

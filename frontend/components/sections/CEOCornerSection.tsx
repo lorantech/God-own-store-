@@ -30,7 +30,7 @@ export default function CEOCornerSection() {
 
   const name = ceoCorner.fullName || ceoCorner.title
   const excerpt = (ceoCorner.introduction || ceoCorner.content || '').slice(0, 220)
-  const heroSlides = [ceoCorner.image, '/hero-images/hero-background.jpeg', '/hero-images/hero-background-secondary.webp'].filter(
+  const heroSlides = [ceoCorner.image, '/hero-images/logo.png', '/hero-images/image-2.png', '/hero-images/image-3.png', '/hero-images/image-4.png', '/hero-images/image-5.png', '/hero-images/image-6.png'].filter(
     (src): src is string => !!src
   )
 

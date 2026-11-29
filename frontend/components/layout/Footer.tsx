@@ -46,7 +46,7 @@ export default function Footer() {
           <motion.div variants={col(0.2)}>
             <h4 className="font-cinzel text-xs tracking-widest uppercase text-gold mb-4">Contact</h4>
             <div className="space-y-3">
-              <p className="text-textSecondary text-sm">1, Obanikoro Street, Lagos Island</p>
+              <p className="text-textSecondary text-sm">No 7, Idoluwo Street, Lagos Island (ask of Dayo)</p>
               <a href="https://wa.me/2347032835379" target="_blank" rel="noopener noreferrer" className="group flex items-center gap-2 text-textSecondary hover:text-gold transition-colors duration-300">
                 <FaWhatsapp className="transition-transform duration-300 group-hover:scale-110" /> 07032835379
               </a>

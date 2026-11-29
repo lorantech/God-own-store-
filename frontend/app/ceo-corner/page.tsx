@@ -32,7 +32,7 @@ export default function CEOCornerPage() {
 
   const name = data.fullName || data.title || "CEO, GOD'S OWN STORE";
   const message = data.personalMessage || data.quote || '';
-  const heroSlides = [data.image, '/hero-images/hero-background.jpeg', '/hero-images/hero background.png'].filter(
+  const heroSlides = [data.image, '/hero-images/logo.png', '/hero-images/image-2.png', '/hero-images/image-3.png', '/hero-images/image-4.png', '/hero-images/image-5.png', '/hero-images/image-6.png'].filter(
     (src): src is string => !!src
   );
 
