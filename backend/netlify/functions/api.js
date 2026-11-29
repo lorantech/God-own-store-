@@ -1,4 +1,7 @@
-const apiHandler = require('../../api/index');
+const serverless = require('serverless-http');
+const { app } = require('../../api/index');
+
+const apiHandler = serverless(app);
 
 const FUNCTION_PREFIX = '/.netlify/functions/api';
 

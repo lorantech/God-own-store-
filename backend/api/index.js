@@ -70,11 +70,13 @@ app.use('/api/*', (req, res) => res.status(404).json({ message: `API route not f
 app.use((err, req, res, next) => {
   res.status(err.status || 500).json({ message: err.message || 'Server error' });
 });
-const handler = serverless(app);
+// Vercel @vercel/node invokes (req, res) directly; export the Express app.
+// Netlify/Lambda consumers can use the serverless-http wrapped handler.
+const serverlessHandler = serverless(app);
 
-// Export the raw Express app for testing / custom server usage
-module.exports = handler;
+module.exports = app;
 module.exports.app = app;
+module.exports.handler = serverlessHandler;
 
 // Start a real HTTP server when run directly (local dev).
 // On Vercel / serverless platforms the exported handler above is used instead.
