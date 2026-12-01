@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Product, Category } from '@/types';
 import { categories as defaultCategories } from '@/lib/utils';
 import { api } from '@/lib/api';
@@ -68,7 +68,7 @@ function fromProduct(product?: Product): FormItem {
 export default function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
   const [cats, setCats] = useState<string[]>(defaultCategories);
   const [items, setItems] = useState<FormItem[]>([fromProduct(product)]);
-  const [quickMode, setQuickMode] = useState(false);
+  const [quickMode, setQuickMode] = useState(true);
   const [quickVariants, setQuickVariants] = useState<QuickVariant[]>([]);
   const [quickPrimaryId, setQuickPrimaryId] = useState<string | null>(null);
   const isEditing = !!product;
@@ -85,7 +85,7 @@ export default function ProductForm({ product, onSubmit, onCancel }: ProductForm
 
   useEffect(() => {
     setItems([fromProduct(product)]);
-    setQuickMode(false);
+    setQuickMode(!product);
     setQuickVariants([]);
     setQuickPrimaryId(null);
   }, [product?._id]);
@@ -258,34 +258,47 @@ export default function ProductForm({ product, onSubmit, onCancel }: ProductForm
             <CloudinaryUpload onUpload={() => {}} onUploadMany={handleQuickUpload} accept="image/*" folder="products" label="Upload Product Images (select multiple)" multiple />
             {quickVariants.length > 0 && (
               <div className="space-y-3">
-                <p className="text-xs text-textSecondary">Click a card to set the <span className="text-gold">Primary</span> shop image. Others become Select Option variants. Optionally set a color/name per image.</p>
-                <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
-                  {quickVariants.map((v) => {
-                    const isPrimary = v.id === quickPrimaryId;
-                    return (
-                      <div key={v.id} className={`border ${isPrimary ? 'border-gold bg-gold/5' : 'border-gold/20 bg-primary/30'} p-2 space-y-2`}>
-                        <button type="button" onClick={() => setQuickPrimaryId(v.id)} className="block w-full text-left">
-                          <div className="relative aspect-square overflow-hidden border border-gold/10 mb-2">
-                            <img src={v.url} alt="" className="w-full h-full object-cover" />
-                            <span className={`absolute top-1 left-1 px-1.5 py-0.5 text-[9px] font-cinzel tracking-widest uppercase ${isPrimary ? 'bg-gold text-buttonText' : 'bg-primary/80 text-textPrimary border border-gold/20'}`}>
-                              {isPrimary ? 'Primary' : 'Option'}
-                            </span>
-                          </div>
-                        </button>
-                        <input
-                          type="text"
-                          value={v.color}
-                          onChange={(e) => updateQuickColor(v.id, e.target.value)}
-                          className="inp !py-2 !text-xs"
-                          placeholder="Color/label (optional)"
-                        />
-                        <button type="button" onClick={() => removeQuickVariant(v.id)} className="text-red-400 hover:text-red-300 text-[11px] inline-flex items-center gap-1">
-                          <FaTrash size={10} /> Remove
-                        </button>
-                      </div>
-                    );
-                  })}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs text-textSecondary">Click a card to set the <span className="text-gold">Primary</span> shop image. Others become Select Option variants.</p>
+                  <span className="font-cinzel text-[10px] tracking-widest uppercase text-gold/80">{quickVariants.length} image{quickVariants.length === 1 ? '' : 's'} selected</span>
                 </div>
+                <motion.div layout className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
+                  <AnimatePresence initial={false}>
+                    {quickVariants.map((v) => {
+                      const isPrimary = v.id === quickPrimaryId;
+                      return (
+                        <motion.div
+                          key={v.id}
+                          layout
+                          initial={{ opacity: 0, y: 14, scale: 0.96 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.94, y: 8 }}
+                          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                          className={`border p-2 space-y-2 transition-colors ${isPrimary ? 'border-gold bg-gold/10 shadow-[0_0_0_1px_rgba(201,168,76,0.25)]' : 'border-gold/20 bg-primary/30 hover:border-gold/45'}`}
+                        >
+                          <button type="button" onClick={() => setQuickPrimaryId(v.id)} className="block w-full text-left group">
+                            <div className="relative aspect-square overflow-hidden border border-gold/10 mb-2 bg-secondary">
+                              <motion.img layoutId={`qv-${v.id}`} src={v.url} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                              <span className={`absolute top-1 left-1 px-1.5 py-0.5 text-[9px] font-cinzel tracking-widest uppercase ${isPrimary ? 'bg-gold text-buttonText' : 'bg-primary/80 text-textPrimary border border-gold/20'}`}>
+                                {isPrimary ? 'Primary' : 'Option'}
+                              </span>
+                            </div>
+                          </button>
+                          <input
+                            type="text"
+                            value={v.color}
+                            onChange={(e) => updateQuickColor(v.id, e.target.value)}
+                            className="inp !py-2 !text-xs"
+                            placeholder="Color/label (optional)"
+                          />
+                          <button type="button" onClick={() => removeQuickVariant(v.id)} className="text-red-400 hover:text-red-300 text-[11px] inline-flex items-center gap-1 transition-colors">
+                            <FaTrash size={10} /> Remove
+                          </button>
+                        </motion.div>
+                      );
+                    })}
+                  </AnimatePresence>
+                </motion.div>
               </div>
             )}
           </div>
