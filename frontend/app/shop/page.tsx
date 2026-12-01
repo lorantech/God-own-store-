@@ -50,7 +50,7 @@ function ShopContent() {
       .then((data) => {
         if (requestId.current !== currentRequestId) return
         const demo = demoByCategory(selectedCategory)
-        const results = Array.isArray(data) ? data : []
+        const results = Array.isArray(data) ? data.filter((p: Product) => p.isPrimary !== false) : []
         setProducts(results.length > 0 ? results : demo)
         setHasMore(results.length === PAGE_SIZE)
       })
@@ -74,7 +74,7 @@ function ShopContent() {
     try {
       const data = await api.get(`/api/products?${params.toString()}`)
       if (requestId.current !== currentRequestId) return
-      const results = Array.isArray(data) ? data : []
+      const results = Array.isArray(data) ? data.filter((p: Product) => p.isPrimary !== false) : []
       setProducts((current) => [...current, ...results])
       setHasMore(results.length === PAGE_SIZE)
     } catch (error) {

@@ -8,6 +8,8 @@ export interface Product {
   images: string[];
   color?: string;
   variantGroup?: string;
+  isPrimary?: boolean;
+  variantOrder?: number;
   sizes?: string;
   featured: boolean;
   inStock: boolean;

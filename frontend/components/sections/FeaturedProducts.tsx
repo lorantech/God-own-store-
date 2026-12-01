@@ -17,8 +17,8 @@ export default function FeaturedProducts() {
   useEffect(() => {
     api
       .get('/api/products?featured=true&limit=6')
-      .then((data) => setProducts(Array.isArray(data) && data.length > 0 ? data : demoProducts.filter((p) => p.featured)))
-      .catch(() => setProducts(demoProducts.filter((p) => p.featured)))
+      .then((data) => setProducts(Array.isArray(data) && data.length > 0 ? data.filter((p: Product) => p.isPrimary !== false) : demoProducts.filter((p) => p.featured && p.isPrimary !== false)))
+      .catch(() => setProducts(demoProducts.filter((p) => p.featured && p.isPrimary !== false)))
       .finally(() => setLoading(false))
   }, [])
 

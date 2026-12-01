@@ -52,16 +52,22 @@ const catalog: CatalogItem[] = [
 export const demoProducts: Product[] = catalog.map((item, i) => ({
   _id: `demo-${item.category}-${item.color}-${i}`.replace(/[^a-zA-Z0-9-]/g, ''),
   name: `${item.name} (${item.color})`,
-  description: `${item.color} ${item.category.toLowerCase()} — premium piece from GODS OWN STORE. Displayed in multiple color options.`,
+  description: `${item.color} ${item.category.toLowerCase()} â€” premium piece from GODS OWN STORE. Displayed in multiple color options.`,
   price: 12000 + i * 1500,
   category: item.category,
   images: [item.image],
   color: item.color,
   variantGroup: `${item.category}::${item.group}`,
+  isPrimary: i % 5 === 0,
+  variantOrder: i % 5,
   featured: i % 5 === 0,
   inStock: true,
   createdAt: new Date().toISOString(),
 }))
 
-export const demoByCategory = (category?: string | null) =>
-  !category || category === 'all' ? demoProducts : demoProducts.filter((p) => p.category === category)
+export const demoPrimaryProducts = demoProducts.filter((p) => p.isPrimary !== false)
+
+export const demoByCategory = (category?: string | null) => {
+  const base = demoPrimaryProducts
+  return !category || category === 'all' ? base : base.filter((p) => p.category === category)
+}

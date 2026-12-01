@@ -10,8 +10,13 @@ router.get('/', async (req, res, next) => {
     if (category) filter.category = category;
     if (featured === 'true') filter.featured = true;
     if (group) filter.variantGroup = group;
-    if (admin !== 'true') filter.published = { $ne: false };
-    const query = Product.find(filter).sort({ createdAt: -1, _id: -1 }).lean();
+    if (admin !== 'true') {
+      filter.published = { $ne: false };
+      // Public listing: show only primary products unless explicitly fetching a variant group
+      if (!group) filter.isPrimary = { $ne: false };
+    }
+    const sort = group ? { variantOrder: 1, createdAt: -1, _id: -1 } : { createdAt: -1, _id: -1 };
+    const query = Product.find(filter).sort(sort).lean();
 
     if (req.query.limit !== undefined) {
       const limit = Number(req.query.limit);

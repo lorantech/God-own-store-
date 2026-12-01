@@ -41,39 +41,41 @@ export default function AdminDashboard() {
 
   return (
     <div>
-      <h1 className="font-cormorant text-4xl text-textPrimary mb-2">Dashboard Overview</h1>
-      <p className="font-cinzel text-xs tracking-widest uppercase text-gold mb-8">God&apos;s Own Store Administration</p>
+      <div className="mb-8">
+        <h1 className="font-cormorant text-3xl sm:text-4xl text-textPrimary mb-2">Dashboard Overview</h1>
+        <p className="font-cinzel text-[10px] sm:text-xs tracking-widest uppercase text-gold">God&apos;s Own Store Administration</p>
+      </div>
 
       {loading ? (
         <p className="text-textSecondary">Loading dashboard...</p>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 mb-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6 mb-8 sm:mb-10">
             {cards.map((c) => {
               const Icon = c.icon;
               return (
-                <Link key={c.label} href={c.href} className="bg-surface border border-gold/20 p-6 hover:border-gold/50 transition-colors">
-                  <div className="flex items-center justify-between">
-                    <div>
+                <Link key={c.label} href={c.href} className="bg-surface border border-gold/20 p-5 sm:p-6 hover:border-gold/50 transition-colors">
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="min-w-0">
                       <p className="font-cinzel text-[10px] tracking-widest uppercase text-gold mb-2">{c.label}</p>
-                      <p className="text-textPrimary text-3xl font-cormorant">{c.value}</p>
+                      <p className="text-textPrimary text-2xl sm:text-3xl font-cormorant">{c.value}</p>
                     </div>
-                    <Icon size={28} className="text-gold/70" />
+                    <Icon size={26} className="text-gold/70 shrink-0" />
                   </div>
                 </Link>
               );
             })}
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-            <div className="bg-surface border border-gold/20 p-6">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6">
+            <div className="bg-surface border border-gold/20 p-5 sm:p-6">
               <h2 className="font-cinzel text-xs tracking-widest uppercase text-gold mb-4">Recently Uploaded Products</h2>
               {recentProducts.length ? (
                 <ul className="space-y-3">
                   {recentProducts.map((p) => (
                     <li key={p._id} className="flex justify-between gap-4 border-b border-gold/10 pb-2">
                       <span className="text-textPrimary truncate">{p.name}</span>
-                      <span className="text-textSecondary text-sm shrink-0">{p.category}</span>
+                      <span className="text-textSecondary text-xs sm:text-sm shrink-0">{p.category}</span>
                     </li>
                   ))}
                 </ul>
@@ -81,14 +83,14 @@ export default function AdminDashboard() {
                 <p className="text-textSecondary text-sm">No products found.</p>
               )}
             </div>
-            <div className="bg-surface border border-gold/20 p-6">
+            <div className="bg-surface border border-gold/20 p-5 sm:p-6">
               <h2 className="font-cinzel text-xs tracking-widest uppercase text-gold mb-4">Recently Submitted Testimonials</h2>
               {recentReviews.length ? (
                 <ul className="space-y-3">
                   {recentReviews.map((r) => (
                     <li key={r._id} className="flex justify-between gap-4 border-b border-gold/10 pb-2">
                       <span className="text-textPrimary truncate">{r.name}</span>
-                      <span className={`text-xs shrink-0 font-cinzel tracking-widest uppercase ${r.approved ? 'text-green-400' : 'text-gold'}`}>
+                      <span className={`text-[10px] sm:text-xs shrink-0 font-cinzel tracking-widest uppercase ${r.approved ? 'text-green-400' : 'text-gold'}`}>
                         {r.approved ? 'Published' : 'Pending'}
                       </span>
                     </li>
