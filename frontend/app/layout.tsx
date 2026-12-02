@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+﻿import type { Metadata } from 'next'
 import './globals.css'
 import { CartProvider } from '@/context/CartContext'
 import { ShopUIProvider } from '@/context/ShopUIContext'
@@ -8,7 +8,7 @@ import Footer from '@/components/layout/Footer'
 import FloatingWhatsApp from '@/components/layout/FloatingWhatsApp'
 import PageTransition from '@/components/layout/PageTransition'
 import QuickViewModal from '@/components/ui/QuickViewModal'
-import VariantPickerModal from '@/components/ui/VariantPickerModal'
+import VariantGalleryModal from '@/components/ui/VariantGalleryModal'
 import CompareBar from '@/components/ui/CompareBar'
 import { Toaster } from 'react-hot-toast'
 
@@ -43,7 +43,7 @@ export default function RootLayout({
               <Footer />
               <FloatingWhatsApp />
               <QuickViewModal />
-              <VariantPickerModal />
+              <VariantGalleryModal />
               <CompareBar />
               <Toaster
                 position="bottom-right"
