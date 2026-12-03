@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Product, Category } from '@/types';
 import { categories as defaultCategories } from '@/lib/utils';
