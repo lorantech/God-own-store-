@@ -94,7 +94,7 @@ export default function VariantGalleryModal() {
             exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.985 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="relative w-full sm:w-[min(1120px,calc(100vw-2rem))] max-h-[92vh] sm:max-h-[88vh] overflow-hidden bg-surface border border-gold/25 shadow-[0_24px_80px_rgba(0,0,0,0.55)]"
-            onClick={(e) => e.stopPropagation()}
+            onClick={(e: React.MouseEvent) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 px-4 sm:px-6 py-4 border-b border-gold/15 bg-primary/40">
               <div className="min-w-0">
