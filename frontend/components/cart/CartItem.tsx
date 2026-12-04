@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import Image from 'next/image'
 import { FaTrash } from 'react-icons/fa'
@@ -14,6 +14,7 @@ interface CartItemProps {
 export default function CartItem({ item }: CartItemProps) {
   const { updateQuantity, removeFromCart } = useCart()
   const prefersReduced = useReducedMotion()
+  const unitPrice = item.product.discountPrice ?? item.product.price
 
   return (
     <motion.div
@@ -32,35 +33,45 @@ export default function CartItem({ item }: CartItemProps) {
           </div>
         )}
       </div>
-      <div className="flex-1">
-        <h3 className="font-cormorant text-textPrimary mb-1">{item.product.name}</h3>
-        <p className="text-gold text-sm mb-2">{formatPrice(item.product.price)}</p>
-        <div className="flex items-center justify-between">
+      <div className="flex-1 min-w-0">
+        <h3 className="font-cormorant text-textPrimary mb-1 truncate">{item.product.name}</h3>
+        {(item.selectedColor || item.selectedSize) && (
+          <p className="text-textSecondary text-xs mb-1">
+            {[item.selectedColor ? `Color: ${item.selectedColor}` : null, item.selectedSize ? `Size: ${item.selectedSize}` : null].filter(Boolean).join(' · ')}
+          </p>
+        )}
+        <p className="text-gold text-sm mb-2">{formatPrice(unitPrice)}</p>
+        <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <motion.button
               whileTap={prefersReduced ? {} : { scale: 0.85 }}
-              onClick={() => updateQuantity(item.product._id, item.quantity - 1)}
+              onClick={() => updateQuantity(item.key, item.quantity - 1)}
               className="w-6 h-6 bg-surface border border-gold/20 text-textPrimary"
+              aria-label="Decrease quantity"
             >
               -
             </motion.button>
             <span className="text-textPrimary w-8 text-center">{item.quantity}</span>
             <motion.button
               whileTap={prefersReduced ? {} : { scale: 0.85 }}
-              onClick={() => updateQuantity(item.product._id, item.quantity + 1)}
+              onClick={() => updateQuantity(item.key, item.quantity + 1)}
               className="w-6 h-6 bg-surface border border-gold/20 text-textPrimary"
+              aria-label="Increase quantity"
             >
               +
             </motion.button>
           </div>
-          <motion.button
-            whileHover={prefersReduced ? {} : { scale: 1.1 }}
-            onClick={() => removeFromCart(item.product._id)}
-            className="text-textSecondary hover:text-red-400 transition-colors"
-            aria-label="Remove item"
-          >
-            <FaTrash size={14} />
-          </motion.button>
+          <div className="flex items-center gap-3">
+            <span className="text-textSecondary text-xs">{formatPrice(unitPrice * item.quantity)}</span>
+            <motion.button
+              whileHover={prefersReduced ? {} : { scale: 1.1 }}
+              onClick={() => removeFromCart(item.key)}
+              className="text-textSecondary hover:text-red-400 transition-colors"
+              aria-label="Remove item"
+            >
+              <FaTrash size={14} />
+            </motion.button>
+          </div>
         </div>
       </div>
     </motion.div>

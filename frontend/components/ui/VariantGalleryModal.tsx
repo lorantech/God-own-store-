@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { FaMinus, FaPlus, FaTimes } from 'react-icons/fa'
 import toast from 'react-hot-toast'
@@ -25,6 +26,7 @@ function localVariants(product: Product) {
 export default function VariantGalleryModal() {
   const { variantPicker, closeVariantPicker } = useShopUI()
   const { addToCart } = useCart()
+  const router = useRouter()
   const prefersReduced = useReducedMotion()
   const [variants, setVariants] = useState<Product[]>([])
   const [selectedId, setSelectedId] = useState('')
@@ -76,10 +78,12 @@ export default function VariantGalleryModal() {
   const price = selected ? (selected.discountPrice ?? selected.price) : 0
   const title = (product?.name || '').replace(/\s*\([^)]*\)\s*$/, '')
 
-  const add = () => {
+  const add = (buyNow = false) => {
     if (!selected) return
-    addToCart(selected, qty)
-    toast.success(`${selected.color || selected.name} added to cart`)
+    if (!selected.inStock) { toast.error('This variant is out of stock.'); return }
+    addToCart(selected, { quantity: qty, selectedColor: selected.color, variantId: selected._id, openDrawer: !buyNow })
+    if (buyNow) { closeVariantPicker(); router.push('/checkout') }
+    else toast.success(`${selected.color || selected.name} added to cart`)
   }
 
   return (
@@ -119,9 +123,6 @@ export default function VariantGalleryModal() {
                       )}
                     </motion.div>
                   </AnimatePresence>
-                  <div className="absolute top-3 left-3 px-2.5 py-1 bg-primary/85 border border-gold/25 backdrop-blur-sm">
-                    <span className="font-cinzel text-[9px] tracking-[0.2em] uppercase text-gold">{selected.isPrimary === false ? 'Option' : 'Primary'}</span>
-                  </div>
                 </div>
                 <div className="mt-4 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
                   <div className="min-w-0">
@@ -136,9 +137,10 @@ export default function VariantGalleryModal() {
                   </div>
                 </div>
                 <div className="mt-4 flex flex-col sm:flex-row gap-3">
-                  <button type="button" onClick={add} className="flex-1 bg-gold hover:bg-gold-light text-buttonText font-cinzel text-xs tracking-[0.22em] uppercase py-3.5 transition-colors">Add to Cart</button>
-                  <Link href={`/product/${selected._id}`} onClick={closeVariantPicker} className="flex-1 border border-gold/30 text-textPrimary hover:text-gold hover:border-gold/60 font-cinzel text-xs tracking-[0.22em] uppercase py-3.5 text-center transition-colors">View Details</Link>
+                  <button type="button" onClick={() => add(false)} disabled={!selected.inStock} className="flex-1 bg-gold hover:bg-gold-light text-buttonText font-cinzel text-xs tracking-[0.22em] uppercase py-3.5 transition-colors disabled:opacity-50">{selected.inStock ? 'Add to Cart' : 'Out of Stock'}</button>
+                  <button type="button" onClick={() => add(true)} disabled={!selected.inStock} className="flex-1 border border-gold text-gold hover:bg-gold hover:text-buttonText font-cinzel text-xs tracking-[0.22em] uppercase py-3.5 transition-colors disabled:opacity-50">Buy Now</button>
                 </div>
+                <Link href={`/product/${selected._id}`} onClick={closeVariantPicker} className="mt-3 block text-center text-textSecondary hover:text-gold font-cinzel text-[10px] tracking-widest uppercase transition-colors">View Full Details</Link>
               </div>
 
               <div className="p-4 sm:p-6 lg:overflow-y-auto">
@@ -146,17 +148,13 @@ export default function VariantGalleryModal() {
                   <p className="font-cinzel text-[10px] tracking-[0.22em] uppercase text-gold">All Variants</p>
                   <p className="font-jost text-xs text-textSecondary">Tap to preview</p>
                 </div>
-                <motion.div initial="hidden" animate="visible" variants={{ visible: { transition: { staggerChildren: prefersReduced ? 0 : 0.04 } }, hidden: {} }}
-                  className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(145px, 1fr))' }}>
+                <motion.div initial="hidden" animate="visible" variants={{ visible: { transition: { staggerChildren: prefersReduced ? 0 : 0.04 } }, hidden: {} }} className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(145px, 1fr))' }}>
                   {variants.map((v) => {
                     const active = v._id === selected._id
                     return (
-                      <motion.button key={v._id} type="button" variants={prefersReduced ? {} : { hidden: { opacity: 0, y: 14 }, visible: { opacity: 1, y: 0 } }}
-                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} onClick={() => setSelectedId(v._id)}
-                        className={`text-left border transition-all duration-250 bg-primary/25 ${active ? 'border-gold ring-1 ring-gold/40 shadow-[0_0_0_1px_rgba(201,168,76,0.15)]' : 'border-gold/15 hover:border-gold/45 hover:bg-primary/40'}`}>
+                      <motion.button key={v._id} type="button" variants={prefersReduced ? {} : { hidden: { opacity: 0, y: 14 }, visible: { opacity: 1, y: 0 } }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} onClick={() => setSelectedId(v._id)} className={`text-left border transition-all duration-250 bg-primary/25 ${active ? 'border-gold ring-1 ring-gold/40 shadow-[0_0_0_1px_rgba(201,168,76,0.15)]' : 'border-gold/15 hover:border-gold/45 hover:bg-primary/40'}`}>
                         <div className="relative aspect-square bg-secondary overflow-hidden">
                           {v.images?.[0] ? <Image src={v.images[0]} alt={v.color || v.name} fill className={`object-cover transition-transform duration-500 ${active ? 'scale-[1.02]' : 'hover:scale-[1.03]'}`} sizes="180px" /> : <div className="absolute inset-0 flex items-center justify-center font-cormorant text-2xl text-gold">GO</div>}
-                          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/45 to-transparent" />
                           <span className={`absolute top-2 left-2 px-1.5 py-0.5 text-[8px] font-cinzel tracking-[0.16em] uppercase border ${active ? 'bg-gold text-buttonText border-gold' : 'bg-primary/75 text-textPrimary border-gold/20'}`}>{v.isPrimary === false ? 'Option' : 'Primary'}</span>
                         </div>
                         <div className="p-2.5">
@@ -175,4 +173,3 @@ export default function VariantGalleryModal() {
     </AnimatePresence>
   )
 }
-

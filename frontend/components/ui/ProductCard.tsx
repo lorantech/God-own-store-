@@ -33,7 +33,8 @@ export default function ProductCard({ product }: ProductCardProps) {
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
-    addToCart(product)
+    if (!product.inStock) { toast.error('This product is out of stock.'); return }
+    addToCart(product, { quantity: 1, selectedColor: product.color, variantId: product._id, openDrawer: true })
     toast.success('Added to cart')
   }
   const act = (e: React.MouseEvent, fn: () => void) => {
@@ -108,7 +109,9 @@ export default function ProductCard({ product }: ProductCardProps) {
           </div>
 
           <div className="absolute bottom-0 left-0 right-0 bg-primary/90 backdrop-blur-sm py-3 text-center translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-            <button onClick={handleQuickAdd} className="text-gold text-xs tracking-[0.2em] uppercase font-jost hover:text-gold-light transition-colors">Quick Add</button>
+            <button onClick={handleQuickAdd} className="text-gold text-xs tracking-[0.2em] uppercase font-jost hover:text-gold-light transition-colors disabled:opacity-50" disabled={!product.inStock}>
+              {product.inStock ? 'Quick Add' : 'Out of Stock'}
+            </button>
           </div>
         </div>
       </Link>
