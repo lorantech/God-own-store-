@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { Product } from '@/types'
 import { formatPrice } from '@/lib/utils'
 import { useCart } from '@/context/CartContext'
@@ -27,6 +28,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart()
   const { openQuickView, toggleWishlist, isWishlisted, toggleCompare, isCompared, openVariantPicker } = useShopUI()
   const prefersReduced = useReducedMotion()
+  const router = useRouter()
   const cardRef = useRef<HTMLDivElement>(null)
   const [loadingOptions, setLoadingOptions] = useState(false)
 
@@ -37,6 +39,15 @@ export default function ProductCard({ product }: ProductCardProps) {
     addToCart(product, { quantity: 1, selectedColor: product.color, variantId: product._id, openDrawer: true })
     toast.success('Added to cart')
   }
+
+  const handleBuyNow = (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    if (!product.inStock) { toast.error('This product is out of stock.'); return }
+    addToCart(product, { quantity: 1, selectedColor: product.color, variantId: product._id, openDrawer: false })
+    router.push('/checkout')
+  }
+
   const act = (e: React.MouseEvent, fn: () => void) => {
     e.preventDefault()
     e.stopPropagation()
@@ -108,7 +119,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             <button onClick={(e) => act(e, () => { toggleCompare(product); toast.success(compared ? 'Removed from compare' : 'Added to compare') })} className={`w-9 h-9 bg-primary/90 border flex items-center justify-center transition-colors ${compared ? 'border-gold text-gold' : 'border-gold/20 text-textPrimary hover:text-gold hover:border-gold'}`} aria-label="Compare" title="Compare"><FiShuffle size={14} /></button>
           </div>
 
-          <div className="absolute bottom-0 left-0 right-0 bg-primary/90 backdrop-blur-sm py-3 text-center translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+          <div className="absolute bottom-0 left-0 right-0 bg-primary/90 backdrop-blur-sm py-3 text-center translate-y-full group-hover:translate-y-0 transition-transform duration-300 hidden md:block">
             <button onClick={handleQuickAdd} className="text-gold text-xs tracking-[0.2em] uppercase font-jost hover:text-gold-light transition-colors disabled:opacity-50" disabled={!product.inStock}>
               {product.inStock ? 'Quick Add' : 'Out of Stock'}
             </button>
@@ -125,8 +136,16 @@ export default function ProductCard({ product }: ProductCardProps) {
           {formatPrice(product.discountPrice ?? product.price)}
           {product.discountPrice ? <span className="ml-2 text-textSecondary text-xs line-through">{formatPrice(product.price)}</span> : null}
         </p>
-        <button type="button" onClick={handleSelectOptions} disabled={loadingOptions} className="font-cinzel text-[10px] tracking-[0.22em] uppercase text-textSecondary hover:text-gold border-b border-gold/30 hover:border-gold transition-colors disabled:opacity-60">
-          {loadingOptions ? 'Loading…' : 'Select Options'}
+        <div className="flex gap-2">
+          <button type="button" onClick={handleQuickAdd} disabled={!product.inStock} className="flex-1 bg-gold text-buttonText py-2.5 font-cinzel text-[10px] tracking-[0.16em] uppercase hover:bg-gold-light transition-colors disabled:opacity-50">
+            {product.inStock ? 'Add to Cart' : 'Out of Stock'}
+          </button>
+          <button type="button" onClick={handleBuyNow} disabled={!product.inStock} className="flex-1 border border-gold/60 text-textPrimary py-2.5 font-cinzel text-[10px] tracking-[0.16em] uppercase hover:border-gold hover:text-gold transition-colors disabled:opacity-50">
+            Buy Now
+          </button>
+        </div>
+        <button type="button" onClick={handleSelectOptions} disabled={loadingOptions} className="mt-3 font-cinzel text-[10px] tracking-[0.22em] uppercase text-textSecondary hover:text-gold border-b border-gold/30 hover:border-gold transition-colors disabled:opacity-60">
+          {loadingOptions ? 'Loading…' : 'Select Options / Variants'}
         </button>
       </div>
     </motion.div>
