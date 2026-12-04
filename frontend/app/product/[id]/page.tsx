@@ -125,19 +125,47 @@ export default function ProductPage() {
               <p className="font-cinzel text-xs tracking-widest uppercase text-gold mb-4">Available Colors / Variants</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {otherVariants.map((v) => (
-                  <Link key={v._id} href={`/product/${v._id}`} className="group border border-gold/20 bg-secondary/40 hover:border-gold/60 transition-colors">
-                    <div className="relative aspect-square overflow-hidden">
-                      {v.images[0] ? (
-                        <Image src={v.images[0]} alt={`${v.name}${v.color ? ` ${v.color}` : ''}`} fill className="object-cover transition-transform duration-500 group-hover:scale-105" sizes="160px" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-gold font-cormorant">GO</div>
-                      )}
+                  <div key={v._id} className="group border border-gold/20 bg-secondary/40 hover:border-gold/60 transition-colors">
+                    <Link href={`/product/${v._id}`} className="block">
+                      <div className="relative aspect-square overflow-hidden">
+                        {v.images[0] ? (
+                          <Image src={v.images[0]} alt={`${v.name}${v.color ? ` ${v.color}` : ''}`} fill className="object-cover transition-transform duration-500 group-hover:scale-105" sizes="160px" />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-gold font-cormorant">GO</div>
+                        )}
+                      </div>
+                      <div className="p-2">
+                        <p className="text-[11px] font-cinzel tracking-wider uppercase text-textPrimary truncate">{v.color || 'Variant'}</p>
+                        <p className="text-[11px] text-gold">{formatPrice(v.discountPrice ?? v.price)}</p>
+                      </div>
+                    </Link>
+                    <div className="px-2 pb-2 flex gap-2">
+                      <button
+                        type="button"
+                        disabled={!v.inStock}
+                        onClick={() => {
+                          if (!v.inStock) { toast.error('This variant is out of stock.'); return }
+                          addToCart(v, { quantity: 1, selectedColor: v.color, variantId: v._id, openDrawer: true })
+                          toast.success('Added to cart')
+                        }}
+                        className="flex-1 bg-gold text-buttonText py-2 font-cinzel text-[9px] tracking-[0.12em] uppercase hover:bg-gold-light transition-colors disabled:opacity-50"
+                      >
+                        {v.inStock ? 'Add to Cart' : 'Out of Stock'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!v.inStock}
+                        onClick={() => {
+                          if (!v.inStock) { toast.error('This variant is out of stock.'); return }
+                          addToCart(v, { quantity: 1, selectedColor: v.color, variantId: v._id, openDrawer: false })
+                          router.push('/checkout')
+                        }}
+                        className="flex-1 border border-gold/60 text-textPrimary py-2 font-cinzel text-[9px] tracking-[0.12em] uppercase hover:border-gold hover:text-gold transition-colors disabled:opacity-50"
+                      >
+                        Buy Now
+                      </button>
                     </div>
-                    <div className="p-2">
-                      <p className="text-[11px] font-cinzel tracking-wider uppercase text-textPrimary truncate">{v.color || 'Variant'}</p>
-                      <p className="text-[11px] text-gold">{formatPrice(v.discountPrice ?? v.price)}</p>
-                    </div>
-                  </Link>
+                  </div>
                 ))}
               </div>
             </motion.div>
