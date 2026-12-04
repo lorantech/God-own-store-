@@ -64,8 +64,22 @@ export default function AdminOrders() {
     try {
       const res = await api.post(`/api/orders/${id}/requery`, {}, token || '');
       upsert(res.order || res);
-      toast.success('Paystack status refreshed');
+      const status = res?.paystack?.status || res?.order?.paymentStatus || 'checked';
+      toast.success(`Paystack checked: ${status}`);
     } catch (e: any) { toast.error(e?.message || 'Requery failed'); }
+    finally { setSaving(false); }
+  };
+
+  const manualVerifyPaystack = async (id: string) => {
+    if (!confirm('Verify this Paystack transaction now? The order will only be marked PAID if Paystack confirms success for the matching reference/amount.')) return;
+    setSaving(true);
+    try {
+      const res = await api.post(`/api/orders/${id}/manual-paystack-verify`, {}, token || '');
+      upsert(res.order || res);
+      const reason = res?.reason;
+      if (res?.order?.paymentStatus === 'PAID') toast.success('Paystack payment verified. Order marked PAID.');
+      else toast.success(`Paystack checked: ${res?.paystack?.status || reason || 'not paid'}`);
+    } catch (e: any) { toast.error(e?.message || 'Manual Paystack verification failed'); }
     finally { setSaving(false); }
   };
 
@@ -215,7 +229,12 @@ export default function AdminOrders() {
               </div>
 
               {selected.paymentProvider === 'PAYSTACK' && selected.paymentReference && (
-                <button disabled={saving} onClick={() => requery(selected._id)} className="w-full px-4 py-3 border border-gold/30 text-gold font-cinzel text-xs tracking-widest uppercase hover:bg-gold/10 disabled:opacity-50">Re-query Paystack Status</button>
+                <div className="space-y-2 border-t border-gold/10 pt-4">
+                  <p className="font-cinzel text-[10px] tracking-widest uppercase text-gold">Paystack Manual Verification</p>
+                  <p className="text-xs text-textSecondary">Use this when a customer paid but webhook/callback did not update. It verifies the transaction reference with Paystack before marking PAID.</p>
+                  <button disabled={saving} onClick={() => manualVerifyPaystack(selected._id)} className="w-full px-4 py-3 bg-gold text-buttonText font-cinzel text-xs tracking-widest uppercase hover:bg-gold-light disabled:opacity-50">Verify Paystack Payment</button>
+                  <button disabled={saving} onClick={() => requery(selected._id)} className="w-full px-4 py-3 border border-gold/30 text-gold font-cinzel text-xs tracking-widest uppercase hover:bg-gold/10 disabled:opacity-50">Re-query Paystack Status</button>
+                </div>
               )}
 
               {Array.isArray(selected.audit) && selected.audit.length > 0 && (

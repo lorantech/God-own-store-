@@ -126,11 +126,13 @@ async function verifyAndApplyPaystack(reference, { source = 'verify' } = {}) {
   if (String(data.status).toLowerCase() === 'success') {
     if (order.paymentStatus === 'PAID') return { order, paystack: data, reason: 'already_paid' };
     order.paymentStatus = 'PAID';
-    order.orderStatus = 'PROCESSING';
+    order.orderStatus = order.orderStatus === 'AWAITING_PAYMENT' || order.orderStatus === 'AWAITING_MANUAL_VERIFICATION' ? 'PROCESSING' : order.orderStatus;
     order.paidAt = data.paid_at ? new Date(data.paid_at) : new Date();
     order.paymentConfirmedAt = new Date();
     order.paymentChannel = data.channel || order.paymentChannel;
     order.gatewayResponse = data.gateway_response || order.gatewayResponse;
+    order.audit = order.audit || [];
+    order.audit.push({ action: 'PAYSTACK_PAYMENT_VERIFIED', actor: source.startsWith('webhook') ? 'paystack-webhook' : 'admin', note: `Verified via ${source}. Channel: ${data.channel || 'unknown'}`, at: new Date(), meta: { reference, amount: data.amount, currency: data.currency } });
   } else {
     const mapped = mapPaystackStatus(data);
     // never downgrade a paid order
@@ -139,6 +141,8 @@ async function verifyAndApplyPaystack(reference, { source = 'verify' } = {}) {
       if (order.orderStatus !== 'PROCESSING' && order.orderStatus !== 'SHIPPED' && order.orderStatus !== 'DELIVERED' && order.orderStatus !== 'CANCELLED') {
         order.orderStatus = mapped.orderStatus;
       }
+      order.audit = order.audit || [];
+      order.audit.push({ action: 'PAYSTACK_STATUS_CHECKED', actor: source.startsWith('webhook') ? 'paystack-webhook' : 'admin', note: `Paystack status: ${data.status || 'unknown'} (${data.gateway_response || 'no gateway response'})`, at: new Date(), meta: { reference, status: data.status } });
     }
   }
   order.paymentAttempts.push({
@@ -154,7 +158,7 @@ async function verifyAndApplyPaystack(reference, { source = 'verify' } = {}) {
     raw: { id: data.id, status: data.status, source },
   });
   await order.save();
-  return { order, paystack: data, reason: 'ok' };
+  return { order, paystack: data, reason: String(data.status).toLowerCase() === 'success' ? 'verified_paid' : 'checked_not_paid' };
 }
 
 function normalizeNgPhone(input) {
@@ -446,19 +450,22 @@ router.patch('/:id/status', authMiddleware, async (req, res, next) => {
   try {
     const order = await Order.findById(req.params.id);
     if (!order) return res.status(404).json({ message: 'Order not found.' });
-    const update = {};
     if (req.body.orderStatus !== undefined) {
       if (!ORDER_STATUSES.includes(req.body.orderStatus)) return res.status(400).json({ message: 'Invalid order status.' });
       order.orderStatus = req.body.orderStatus;
+      order.audit = order.audit || [];
+      order.audit.push({ action: 'ORDER_STATUS_UPDATED', actor: 'admin', actorId: String(req.admin?.id || ''), note: `Order status set to ${req.body.orderStatus}`, at: new Date() });
     }
     if (req.body.paymentStatus !== undefined) {
       // manual override only for manual bank transfer or admin reconciliation; never fake Paystack verification
       if (!PAYMENT_STATUSES.includes(req.body.paymentStatus)) return res.status(400).json({ message: 'Invalid payment status.' });
       if (order.paymentProvider === 'PAYSTACK' && req.body.paymentStatus === 'PAID') {
-        return res.status(400).json({ message: 'Paystack-paid status must come from verified Paystack confirmation.' });
+        return res.status(400).json({ message: 'Paystack-paid status must come from verified Paystack confirmation (use Verify Paystack Payment).' });
       }
       order.paymentStatus = req.body.paymentStatus;
       if (req.body.paymentStatus === 'PAID') { order.paidAt = order.paidAt || new Date(); order.paymentConfirmedAt = order.paymentConfirmedAt || new Date(); }
+      order.audit = order.audit || [];
+      order.audit.push({ action: 'PAYMENT_STATUS_UPDATED', actor: 'admin', actorId: String(req.admin?.id || ''), note: `Payment status set to ${req.body.paymentStatus}`, at: new Date() });
     }
     if (req.body.notes !== undefined) order.notes = cleanText(req.body.notes, 2000);
     await order.save();
@@ -470,9 +477,27 @@ router.post('/:id/requery', authMiddleware, async (req, res, next) => {
   try {
     const order = await Order.findById(req.params.id).lean();
     if (!order) return res.status(404).json({ message: 'Order not found.' });
+    if (order.paymentProvider !== 'PAYSTACK') return res.status(400).json({ message: 'This order is not a Paystack order.' });
     if (!order.paymentReference) return res.status(400).json({ message: 'No Paystack reference for this order.' });
     const result = await verifyAndApplyPaystack(order.paymentReference, { source: 'admin-requery' });
-    res.json({ order: result.order, reason: result.reason });
+    res.json({ order: result.order, reason: result.reason, paystack: { status: result.paystack?.status, gateway_response: result.paystack?.gateway_response, channel: result.paystack?.channel, reference: result.paystack?.reference } });
+  } catch (error) { next(error); }
+});
+
+router.post('/:id/manual-paystack-verify', authMiddleware, async (req, res, next) => {
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order) return res.status(404).json({ message: 'Order not found.' });
+    if (order.paymentProvider !== 'PAYSTACK') return res.status(400).json({ message: 'Manual Paystack verification is only for Paystack orders.' });
+    if (order.paymentStatus === 'PAID') return res.json({ order, reason: 'already_paid' });
+    const reference = cleanText(req.body.reference, 120) || order.paymentReference;
+    if (!reference) return res.status(400).json({ message: 'No Paystack reference found for this order.' });
+    if (reference !== order.paymentReference) {
+      return res.status(400).json({ message: 'Reference does not match this order\'s Paystack reference.' });
+    }
+    const result = await verifyAndApplyPaystack(reference, { source: 'admin-manual-verify' });
+    if (!result.order) return res.status(404).json({ message: 'Order not found for this payment reference.' });
+    res.json({ order: result.order, reason: result.reason, paystack: { status: result.paystack?.status, gateway_response: result.paystack?.gateway_response, channel: result.paystack?.channel, reference: result.paystack?.reference, amount: result.paystack?.amount, currency: result.paystack?.currency } });
   } catch (error) { next(error); }
 });
 
