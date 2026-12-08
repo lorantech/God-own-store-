@@ -9,11 +9,11 @@ import GoldButton from '@/components/ui/GoldButton';
 import toast from 'react-hot-toast';
 
 const defaults: Settings = {
-  storeName: 'GODS OWN STORE',
+  storeName: "GOD'S OWN STORE",
   tagline: 'Dealer in All Kind of Jewelries',
   whatsapp: '2347032835379',
-  bankName: 'FCMB (First City Monument Bank)',
-  accountName: '',
+  bankName: 'First City Monument Bank (FCMB)',
+  accountName: 'Godown jewelry store',
   accountNumber: '2007523936',
   deliveryFee: 0,
 };
@@ -65,22 +65,22 @@ export default function AdminSettings() {
         </div>
 
         <div className="border-t border-gold/15 pt-5">
-          <p className="font-cinzel text-xs tracking-widest uppercase text-gold mb-4">Bank Transfer Details (Checkout)</p>
+          <p className="font-cinzel text-xs tracking-widest uppercase text-gold mb-4">Direct Bank Transfer Details (Checkout)</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-textSecondary text-sm mb-2">Bank Name</label>
-              <input type="text" value={settings.bankName || ''} onChange={(e) => setSettings({ ...settings, bankName: e.target.value })} className="w-full bg-primary border border-gold/20 px-4 py-2 text-textPrimary" placeholder="e.g. Access Bank" />
+              <input type="text" value={settings.bankName || ''} onChange={(e) => setSettings({ ...settings, bankName: e.target.value })} className="w-full bg-primary border border-gold/20 px-4 py-2 text-textPrimary" placeholder="First City Monument Bank (FCMB)" />
             </div>
             <div>
               <label className="block text-textSecondary text-sm mb-2">Account Name</label>
-              <input type="text" value={settings.accountName || ''} onChange={(e) => setSettings({ ...settings, accountName: e.target.value })} className="w-full bg-primary border border-gold/20 px-4 py-2 text-textPrimary" placeholder="Business account name" />
+              <input type="text" value={settings.accountName || ''} onChange={(e) => setSettings({ ...settings, accountName: e.target.value })} className="w-full bg-primary border border-gold/20 px-4 py-2 text-textPrimary" placeholder="Godown jewelry store" />
             </div>
             <div className="md:col-span-2">
               <label className="block text-textSecondary text-sm mb-2">Account Number</label>
-              <input type="text" value={settings.accountNumber || ''} onChange={(e) => setSettings({ ...settings, accountNumber: e.target.value })} className="w-full bg-primary border border-gold/20 px-4 py-2 text-textPrimary" placeholder="Account number" />
+              <input type="text" value={settings.accountNumber || ''} onChange={(e) => setSettings({ ...settings, accountNumber: e.target.value })} className="w-full bg-primary border border-gold/20 px-4 py-2 text-textPrimary" placeholder="2007523936" />
             </div>
           </div>
-          <p className="text-textSecondary text-xs mt-3">These details are shown to customers at checkout. Leave blank only if you intend to confirm payment details manually via WhatsApp.</p>
+          <p className="text-textSecondary text-xs mt-3">These details are shown to customers for Direct Bank Transfer (manual verification). Save after editing; checkout reads them from server settings.</p>
         </div>
 
         <div className="border-t border-gold/15 pt-5">

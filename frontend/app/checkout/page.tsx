@@ -15,8 +15,8 @@ const defaultSettings: Settings = {
   storeName: "GOD'S OWN STORE",
   tagline: 'Dealer in All Kind of Jewelries',
   whatsapp: '2347032835379',
-  bankName: 'FCMB (First City Monument Bank)',
-  accountName: '',
+  bankName: 'First City Monument Bank (FCMB)',
+  accountName: 'Godown jewelry store',
   accountNumber: '2007523936',
   deliveryFee: 0,
 }
