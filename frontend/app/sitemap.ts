@@ -20,7 +20,7 @@ async function fetchProducts(): Promise<Product[]> {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const products = await fetchProducts()
 
-  const staticRoutes = [
+  const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: BASE_URL,
       lastModified: new Date(),
