@@ -1,20 +1,18 @@
 import { MetadataRoute } from 'next'
-import { api } from '@/lib/api'
 import { Product } from '@/types'
-import { demoProducts } from '@/lib/categoryCatalog'
 
-const BASE_URL = 'https://godownstore.com.ng'
+const BASE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://godownstore.com.ng').replace(/\/$/, '')
 
 async function fetchProducts(): Promise<Product[]> {
   try {
-    const data = await api.get('/api/products?limit=1000')
-    if (Array.isArray(data)) {
-      return data.filter((p: Product) => p.isPrimary !== false && p.published !== false)
-    }
-  } catch (error) {
-    console.warn('Failed to fetch products for sitemap, using demo products:', error)
+    const res = await fetch(`${BASE_URL}/api/products?limit=1000`, { next: { revalidate: 3600 } })
+    if (!res.ok) return []
+    const data = await res.json()
+    const list = Array.isArray(data) ? data : (data?.products || data?.data || [])
+    return Array.isArray(list) ? list.filter((p: Product) => p.isPrimary !== false && p.published !== false && p._id) : []
+  } catch {
+    return []
   }
-  return demoProducts.filter((p) => p.isPrimary !== false)
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -66,7 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }))
 
-  const categoryRoutes = [
+  const categoryRoutes: MetadataRoute.Sitemap = [
     'Necklaces & Pendants',
     'Rings',
     'Bracelets & Bangles',
@@ -76,7 +74,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ].map((category) => ({
     url: `${BASE_URL}/shop?category=${encodeURIComponent(category)}`,
     lastModified: new Date(),
-    changeFrequency: 'daily' as const,
+    changeFrequency: 'daily',
     priority: 0.7,
   }))
 
