@@ -2,7 +2,14 @@
 const apiTarget = process.env.API_PROXY_TARGET || 'http://localhost:5000'
 
 const nextConfig = {
-  images: { domains: ['res.cloudinary.com', 'junejewelries.com', 'images.unsplash.com'] },
+  images: {
+    domains: ['res.cloudinary.com', 'junejewelries.com', 'images.unsplash.com'],
+    remotePatterns: [
+      { protocol: 'https', hostname: 'res.cloudinary.com' },
+      { protocol: 'https', hostname: 'junejewelries.com' },
+      { protocol: 'https', hostname: 'images.unsplash.com' },
+    ],
+  },
   async rewrites() {
     // In local dev, proxy /api/* to the Express backend so frontend and backend
     // can run on separate ports without CORS/API-base issues.

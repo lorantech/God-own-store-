@@ -26,11 +26,12 @@ function normalizeGroup(p: Product) {
 
 export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart()
-  const { openQuickView, toggleWishlist, isWishlisted, toggleCompare, isCompared, openVariantPicker } = useShopUI()
+  const { openQuickView, toggleWishlist, isWishlisted, toggleCompare, isCompared, openVariantPicker, openImageViewer } = useShopUI()
   const prefersReduced = useReducedMotion()
   const router = useRouter()
   const cardRef = useRef<HTMLDivElement>(null)
   const [loadingOptions, setLoadingOptions] = useState(false)
+  const [imgBroken, setImgBroken] = useState(false)
 
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -52,6 +53,14 @@ export default function ProductCard({ product }: ProductCardProps) {
     e.preventDefault()
     e.stopPropagation()
     fn()
+  }
+
+  const handleImageOpen = (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    const images = (product.images || []).filter(Boolean)
+    if (!images.length) return
+    openImageViewer(images, 0, `${product.name}${product.color ? ` (${product.color})` : ''}`)
   }
 
   const handleSelectOptions = async (e: React.MouseEvent) => {
@@ -91,6 +100,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   const wished = isWishlisted(product._id)
   const compared = isCompared(product._id)
+  const image = !imgBroken ? (product.images?.[0] || '') : ''
 
   return (
     <motion.div
@@ -98,41 +108,53 @@ export default function ProductCard({ product }: ProductCardProps) {
       variants={prefersReduced ? {} : scaleIn}
       whileHover={prefersReduced ? {} : { y: -6 }}
       transition={{ duration: 0.3 }}
-      className="group relative overflow-hidden bg-surface border border-gold/20"
+      className="group relative overflow-hidden bg-surface border border-gold/20 h-full flex flex-col"
     >
-      <Link href={`/product/${product._id}`}>
-        <div className="relative aspect-[3/4] overflow-hidden">
-          {product.images[0] ? (
-            <>
-              <Image src={product.images[0]} alt={product.name} fill className="object-cover transition-all duration-500 group-hover:opacity-0 group-hover:scale-105" />
-              <Image src={product.images[1] || product.images[0]} alt={product.name} fill className={`object-cover absolute inset-0 opacity-0 transition-all duration-500 group-hover:opacity-100 ${product.images[1] ? 'scale-105 group-hover:scale-100' : 'scale-110 group-hover:scale-105'}`} />
-            </>
-          ) : (
-            <div className="w-full h-full bg-secondary flex items-center justify-center">
-              <span className="text-gold text-4xl font-cormorant">GO</span>
-            </div>
-          )}
-
-          <div className="absolute right-2 top-2 flex flex-col gap-2 opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
-            <button onClick={(e) => act(e, () => openQuickView(product))} className="w-9 h-9 bg-primary/90 border border-gold/20 text-textPrimary hover:text-gold hover:border-gold flex items-center justify-center transition-colors" aria-label="Quick view" title="Quick view"><FaEye size={14} /></button>
-            <button onClick={(e) => act(e, () => { toggleWishlist(product); toast.success(wished ? 'Removed from wishlist' : 'Added to wishlist') })} className={`w-9 h-9 bg-primary/90 border flex items-center justify-center transition-colors ${wished ? 'border-gold text-gold' : 'border-gold/20 text-textPrimary hover:text-gold hover:border-gold'}`} aria-label="Wishlist" title="Wishlist"><FaHeart size={14} /></button>
-            <button onClick={(e) => act(e, () => { toggleCompare(product); toast.success(compared ? 'Removed from compare' : 'Added to compare') })} className={`w-9 h-9 bg-primary/90 border flex items-center justify-center transition-colors ${compared ? 'border-gold text-gold' : 'border-gold/20 text-textPrimary hover:text-gold hover:border-gold'}`} aria-label="Compare" title="Compare"><FiShuffle size={14} /></button>
+      <div className="relative">
+        <button
+          type="button"
+          onClick={handleImageOpen}
+          className="block w-full text-left"
+          aria-label={`Open full image for ${product.name}`}
+        >
+          <div className="relative aspect-[4/5] overflow-hidden bg-secondary">
+            {image ? (
+              <>
+                <Image src={image} alt={product.name} fill sizes="(max-width: 480px) 100vw, (max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw" className="object-contain p-2 transition-all duration-500 group-hover:opacity-0 group-hover:scale-[1.03]" onError={() => setImgBroken(true)} />
+                <Image src={(!imgBroken && product.images?.[1]) ? product.images[1] : image} alt={`${product.name} alternate view`} fill sizes="(max-width: 480px) 100vw, (max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw" className={`object-contain p-2 absolute inset-0 opacity-0 transition-all duration-500 group-hover:opacity-100 ${product.images?.[1] && !imgBroken ? 'scale-[1.03] group-hover:scale-100' : 'scale-105 group-hover:scale-100'}`} onError={() => setImgBroken(true)} />
+              </>
+            ) : (
+              <div className="w-full h-full flex items-center justify-center">
+                <span className="text-gold text-4xl font-cormorant">GO</span>
+              </div>
+            )}
           </div>
+        </button>
 
-          <div className="absolute bottom-0 left-0 right-0 bg-primary/90 backdrop-blur-sm py-3 text-center translate-y-full group-hover:translate-y-0 transition-transform duration-300 hidden md:block">
-            <button onClick={handleQuickAdd} className="text-gold text-xs tracking-[0.2em] uppercase font-jost hover:text-gold-light transition-colors disabled:opacity-50" disabled={!product.inStock}>
-              {product.inStock ? 'Quick Add' : 'Out of Stock'}
-            </button>
-          </div>
+        <button type="button" onClick={handleImageOpen} className="absolute left-2 top-2 z-10 px-2 py-1 bg-primary/85 border border-gold/20 text-[9px] font-cinzel tracking-[0.16em] uppercase text-textPrimary hover:text-gold hover:border-gold/60 transition-colors" aria-label={`Open full image for ${product.name}`}>
+          View
+        </button>
+
+        <div className="absolute right-2 top-2 flex flex-col gap-2 opacity-100 sm:opacity-0 sm:translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+          <button onClick={(e) => act(e, () => openQuickView(product))} className="w-9 h-9 bg-primary/90 border border-gold/20 text-textPrimary hover:text-gold hover:border-gold flex items-center justify-center transition-colors" aria-label="Quick view" title="Quick view"><FaEye size={14} /></button>
+          <button onClick={(e) => act(e, () => { toggleWishlist(product); toast.success(wished ? 'Removed from wishlist' : 'Added to wishlist') })} className={`w-9 h-9 bg-primary/90 border flex items-center justify-center transition-colors ${wished ? 'border-gold text-gold' : 'border-gold/20 text-textPrimary hover:text-gold hover:border-gold'}`} aria-label="Wishlist" title="Wishlist"><FaHeart size={14} /></button>
+          <button onClick={(e) => act(e, () => { toggleCompare(product); toast.success(compared ? 'Removed from compare' : 'Added to compare') })} className={`w-9 h-9 bg-primary/90 border flex items-center justify-center transition-colors ${compared ? 'border-gold text-gold' : 'border-gold/20 text-textPrimary hover:text-gold hover:border-gold'}`} aria-label="Compare" title="Compare"><FiShuffle size={14} /></button>
         </div>
-      </Link>
-      <div className="p-4">
+
+        <div className="absolute bottom-0 left-0 right-0 bg-primary/90 backdrop-blur-sm py-3 text-center translate-y-0 md:translate-y-full group-hover:translate-y-0 transition-transform duration-300 hidden md:block">
+          <button onClick={handleQuickAdd} className="text-gold text-xs tracking-[0.2em] uppercase font-jost hover:text-gold-light transition-colors disabled:opacity-50" disabled={!product.inStock}>
+            {product.inStock ? 'Quick Add' : 'Out of Stock'}
+          </button>
+        </div>
+      </div>
+
+      <div className="p-4 flex flex-col flex-1">
         <p className="font-cinzel text-[10px] tracking-widest uppercase text-gold mb-2">{product.category}</p>
         <Link href={`/product/${product._id}`}>
-          <h3 className="font-cormorant text-lg text-textPrimary mb-1 hover:text-gold transition-colors">{product.name}</h3>
+          <h3 className="font-cormorant text-lg text-textPrimary mb-1 hover:text-gold transition-colors line-clamp-2 min-h-[3.2rem]">{product.name}</h3>
         </Link>
         {product.color && <p className="font-jost text-xs text-textSecondary mb-1">Color: {product.color}</p>}
-        <p className="font-jost text-gold text-sm mb-3">
+        <p className="font-jost text-gold text-sm mb-3 mt-auto">
           {formatPrice(product.discountPrice ?? product.price)}
           {product.discountPrice ? <span className="ml-2 text-textSecondary text-xs line-through">{formatPrice(product.price)}</span> : null}
         </p>
@@ -144,7 +166,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             Buy Now
           </button>
         </div>
-        <button type="button" onClick={handleSelectOptions} disabled={loadingOptions} className="mt-3 font-cinzel text-[10px] tracking-[0.22em] uppercase text-textSecondary hover:text-gold border-b border-gold/30 hover:border-gold transition-colors disabled:opacity-60">
+        <button type="button" onClick={handleSelectOptions} disabled={loadingOptions} className="mt-3 font-cinzel text-[10px] tracking-[0.22em] uppercase text-textSecondary hover:text-gold border-b border-gold/30 hover:border-gold transition-colors disabled:opacity-60 self-start">
           {loadingOptions ? 'Loading…' : 'Select Options / Variants'}
         </button>
       </div>

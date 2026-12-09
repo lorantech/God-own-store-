@@ -47,6 +47,7 @@ const catalog: CatalogItem[] = [
     { color: 'Mixed', name: 'Bespoke Mixed-Metal Set', group: 'Bespoke Set', image: u('1599643478518-a784e5dc4c8f') },
     { color: 'Personalised', name: 'Personalised Jewelry Design', group: 'Personalised Design', image: u('1535632787350-4e68ef0ac584') },
   ].map((x) => ({ ...x, category: 'Customised Jewelry' })),
+
 ]
 
 export const demoProducts: Product[] = catalog.map((item, i) => ({

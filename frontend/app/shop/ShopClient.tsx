@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState, Suspense } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
@@ -8,9 +8,10 @@ import ProductCard from '@/components/ui/ProductCard'
 import SectionHeading from '@/components/ui/SectionHeading'
 import { Product, Category } from '@/types'
 import { api } from '@/lib/api'
-import { categories as defaultCategories } from '@/lib/utils'
+import { categories as defaultCategories, normalizeCategoryParam } from '@/lib/utils'
 import { demoByCategory, demoProducts } from '@/lib/categoryCatalog'
 import { staggerContainer } from '@/lib/animations'
+import ImageLightbox from '@/components/ui/ImageLightbox'
 
 const PAGE_SIZE = 24
 
@@ -19,6 +20,7 @@ export default function ShopClient() {
   const categoryFilter = searchParams.get('category')
   const [products, setProducts] = useState<Product[]>([])
   const [categoryNames, setCategoryNames] = useState<string[]>(defaultCategories)
+  const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>({})
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMore, setHasMore] = useState(false)
@@ -30,7 +32,19 @@ export default function ShopClient() {
 
   useEffect(() => {
     api.get('/api/categories').then((d: Category[]) => {
-      if (Array.isArray(d) && d.length) setCategoryNames(d.map((c) => c.name))
+      const names = Array.isArray(d) ? d.map((c) => c.name).filter(Boolean) : []
+      const merged = [...defaultCategories]
+      for (const n of names) if (!merged.includes(n)) merged.push(n)
+      setCategoryNames(merged)
+    }).catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    api.get('/api/products?limit=1000').then((d: Product[]) => {
+      const list = Array.isArray(d) ? d.filter((p) => p.isPrimary !== false && p.published !== false) : []
+      const counts: Record<string, number> = {}
+      for (const p of list) counts[p.category] = (counts[p.category] || 0) + 1
+      setCategoryCounts(counts)
     }).catch(() => {})
   }, [])
 
@@ -138,20 +152,20 @@ export default function ShopClient() {
       <div className="py-16 px-4 max-w-7xl mx-auto">
         <SectionHeading title="Shop" subtitle={selectedCategory === 'all' ? 'All Pieces' : selectedCategory} />
 
-        <div className="flex flex-wrap gap-4 justify-center mb-12">
+        <div className="flex flex-wrap gap-3 justify-center mb-12">
           <button
             onClick={() => setSelectedCategory('all')}
-            className={`font-cinzel text-xs tracking-widest uppercase px-6 py-2 border transition-colors ${selectedCategory === 'all' ? 'bg-gold text-buttonText border-gold' : 'border-gold/20 text-textSecondary hover:border-gold/50'}`}
+            className={`font-cinzel text-[10px] sm:text-xs tracking-widest uppercase px-4 sm:px-6 py-2 border transition-colors ${selectedCategory === 'all' ? 'bg-gold text-buttonText border-gold' : 'border-gold/20 text-textSecondary hover:border-gold/50'}`}
           >
-            All
+            All{Object.keys(categoryCounts).length ? ` (${Object.values(categoryCounts).reduce((a,b)=>a+b,0)})` : ''}
           </button>
           {categoryNames.map((cat) => (
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`font-cinzel text-xs tracking-widest uppercase px-6 py-2 border transition-colors ${selectedCategory === cat ? 'bg-gold text-buttonText border-gold' : 'border-gold/20 text-textSecondary hover:border-gold/50'}`}
+              className={`font-cinzel text-[10px] sm:text-xs tracking-widest uppercase px-4 sm:px-6 py-2 border transition-colors ${selectedCategory === cat ? 'bg-gold text-buttonText border-gold' : 'border-gold/20 text-textSecondary hover:border-gold/50'}`}
             >
-              {cat}
+              {cat}{categoryCounts[cat] !== undefined ? ` (${categoryCounts[cat]})` : ''}
             </button>
           ))}
         </div>

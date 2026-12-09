@@ -71,6 +71,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     'Earrings & Sets',
     'Watches',
     'Customised Jewelry',
+    'Airpods',
+    'Bag',
+    'Power Bank',
   ].map((category) => ({
     url: `${BASE_URL}/shop?category=${encodeURIComponent(category)}`,
     lastModified: new Date(),

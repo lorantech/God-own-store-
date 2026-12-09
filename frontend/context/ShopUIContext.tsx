@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import { Product } from '@/types'
 
 type VariantAnchor = { top: number; left: number; width: number; height: number }
+type ImageViewerState = { images: string[]; index: number; title?: string }
 
 type ShopUIContextType = {
   wishlist: Product[]
@@ -19,6 +20,10 @@ type ShopUIContextType = {
   variantPicker: { product: Product; variants: Product[]; anchor?: VariantAnchor | null } | null
   openVariantPicker: (product: Product, variants: Product[], anchor?: VariantAnchor | null) => void
   closeVariantPicker: () => void
+  imageViewer: ImageViewerState | null
+  openImageViewer: (images: string[], index?: number, title?: string) => void
+  closeImageViewer: () => void
+  setImageViewerIndex: (index: number) => void
 }
 
 const ShopUIContext = createContext<ShopUIContextType | undefined>(undefined)
@@ -38,6 +43,7 @@ export function ShopUIProvider({ children }: { children: React.ReactNode }) {
   const [compare, setCompare] = useState<Product[]>([])
   const [quickView, setQuickView] = useState<Product | null>(null)
   const [variantPicker, setVariantPicker] = useState<{ product: Product; variants: Product[]; anchor?: VariantAnchor | null } | null>(null)
+  const [imageViewer, setImageViewer] = useState<ImageViewerState | null>(null)
 
   useEffect(() => {
     setWishlist(read<Product[]>('gos_wishlist', []))
@@ -80,8 +86,23 @@ export function ShopUIProvider({ children }: { children: React.ReactNode }) {
       variantPicker,
       openVariantPicker: (product: Product, variants: Product[], anchor?: VariantAnchor | null) => setVariantPicker({ product, variants, anchor: anchor || null }),
       closeVariantPicker: () => setVariantPicker(null),
+      imageViewer,
+      openImageViewer: (images: string[], index = 0, title?: string) => {
+        const safe = (images || []).filter(Boolean)
+        if (!safe.length) return
+        const bounded = Math.min(Math.max(0, index), safe.length - 1)
+        setImageViewer({ images: safe, index: bounded, title })
+      },
+      closeImageViewer: () => setImageViewer(null),
+      setImageViewerIndex: (index: number) => setImageViewer((prev) => {
+        if (!prev) return prev
+        const total = prev.images.length
+        if (!total) return prev
+        const next = ((index % total) + total) % total
+        return { ...prev, index: next }
+      }),
     }),
-    [wishlist, compare, quickView, variantPicker]
+    [wishlist, compare, quickView, variantPicker, imageViewer]
   )
 
   return <ShopUIContext.Provider value={value}>{children}</ShopUIContext.Provider>
