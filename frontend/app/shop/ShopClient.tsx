@@ -12,6 +12,8 @@ import { categories as defaultCategories } from '@/lib/utils'
 import { demoByCategory, demoProducts } from '@/lib/categoryCatalog'
 import { staggerContainer } from '@/lib/animations'
 
+const PAGE_SIZE = 24
+
 export default function ShopClient() {
   const searchParams = useSearchParams()
   const categoryFilter = searchParams.get('category')
