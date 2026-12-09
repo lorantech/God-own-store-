@@ -1,6 +1,7 @@
 ﻿'use client'
 
 import { useEffect, useState } from 'react'
+import type { MouseEvent } from 'react'
 import Image from 'next/image'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { FaChevronLeft, FaChevronRight, FaSearchMinus, FaSearchPlus, FaTimes } from 'react-icons/fa'
@@ -71,7 +72,7 @@ export default function ImageLightbox() {
                 exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
                 transition={{ duration: 0.2 }}
                 className="pointer-events-auto relative w-full h-full max-w-6xl max-h-[82vh] flex items-center justify-center overflow-auto"
-                onClick={(e) => e.stopPropagation()}
+                onClick={(e: MouseEvent<HTMLDivElement>) => e.stopPropagation()}
               >
                 {showFallback ? (
                   <div className="w-full max-w-lg aspect-square bg-secondary border border-gold/20 flex flex-col items-center justify-center text-center p-8">
