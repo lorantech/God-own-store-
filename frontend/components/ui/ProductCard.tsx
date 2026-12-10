@@ -26,7 +26,7 @@ function normalizeGroup(p: Product) {
 
 export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart()
-  const { openQuickView, toggleWishlist, isWishlisted, toggleCompare, isCompared, openVariantPicker, openImageViewer } = useShopUI()
+  const { toggleWishlist, isWishlisted, toggleCompare, isCompared, openVariantPicker, openImageViewer } = useShopUI()
   const prefersReduced = useReducedMotion()
   const router = useRouter()
   const cardRef = useRef<HTMLDivElement>(null)
@@ -131,12 +131,8 @@ export default function ProductCard({ product }: ProductCardProps) {
           </div>
         </button>
 
-        <button type="button" onClick={handleImageOpen} className="absolute left-2 top-2 z-10 px-2 py-1 bg-primary/85 border border-gold/20 text-[9px] font-cinzel tracking-[0.16em] uppercase text-textPrimary hover:text-gold hover:border-gold/60 transition-colors" aria-label={`Open full image for ${product.name}`}>
-          View
-        </button>
-
         <div className="absolute right-2 top-2 flex flex-col gap-2 opacity-100 sm:opacity-0 sm:translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
-          <button onClick={(e) => act(e, () => openQuickView(product))} className="w-9 h-9 bg-primary/90 border border-gold/20 text-textPrimary hover:text-gold hover:border-gold flex items-center justify-center transition-colors" aria-label="Quick view" title="Quick view"><FaEye size={14} /></button>
+          <button onClick={(e) => act(e, () => { const imgs = (product.images || []).filter(Boolean); if (!imgs.length) { toast.error('No image available'); return } openImageViewer(imgs, 0, `${product.name}${product.color ? ` (${product.color})` : ''}`) })} className="w-9 h-9 bg-primary/90 border border-gold/20 text-textPrimary hover:text-gold hover:border-gold flex items-center justify-center transition-colors" aria-label="View image" title="View image"><FaEye size={14} /></button>
           <button onClick={(e) => act(e, () => { toggleWishlist(product); toast.success(wished ? 'Removed from wishlist' : 'Added to wishlist') })} className={`w-9 h-9 bg-primary/90 border flex items-center justify-center transition-colors ${wished ? 'border-gold text-gold' : 'border-gold/20 text-textPrimary hover:text-gold hover:border-gold'}`} aria-label="Wishlist" title="Wishlist"><FaHeart size={14} /></button>
           <button onClick={(e) => act(e, () => { toggleCompare(product); toast.success(compared ? 'Removed from compare' : 'Added to compare') })} className={`w-9 h-9 bg-primary/90 border flex items-center justify-center transition-colors ${compared ? 'border-gold text-gold' : 'border-gold/20 text-textPrimary hover:text-gold hover:border-gold'}`} aria-label="Compare" title="Compare"><FiShuffle size={14} /></button>
         </div>
