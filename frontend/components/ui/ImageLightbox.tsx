@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useEffect, useState } from 'react'
 import type { MouseEvent } from 'react'
@@ -42,10 +42,10 @@ export default function ImageLightbox() {
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-[100] bg-black/92" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-hidden={!open}>
-          <button className="absolute inset-0 w-full h-full cursor-zoom-out" aria-label="Close image viewer" onClick={closeImageViewer} />
+        <motion.div className="fixed inset-0 z-[120] bg-black/95" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-label="Image viewer">
+          <button type="button" className="absolute inset-0 w-full h-full cursor-zoom-out" aria-label="Close image viewer" onClick={closeImageViewer} />
           <div className="absolute inset-0 pointer-events-none flex flex-col">
-            <div className="pointer-events-auto flex items-center justify-between gap-3 px-3 sm:px-5 py-3 border-b border-gold/15 bg-black/35 backdrop-blur-sm">
+            <div className="pointer-events-auto flex items-center justify-between gap-3 px-3 sm:px-5 py-3 border-b border-gold/15 bg-black/45 backdrop-blur-sm">
               <div className="min-w-0">
                 <p className="font-cinzel text-[10px] tracking-[0.25em] uppercase text-gold">Image Viewer</p>
                 <p className="font-jost text-sm text-textPrimary truncate">{title}{images.length > 1 ? ` (${index + 1}/${images.length})` : ''}</p>
@@ -57,11 +57,11 @@ export default function ImageLightbox() {
               </div>
             </div>
 
-            <div className="relative flex-1 min-h-0 flex items-center justify-center px-3 sm:px-14 py-4">
+            <div className="relative flex-1 min-h-0 flex items-center justify-center px-3 sm:px-14 py-4 sm:py-6">
               {images.length > 1 && (
                 <>
-                  <button type="button" onClick={prev} className="pointer-events-auto absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-11 h-11 border border-gold/25 bg-black/45 text-textPrimary hover:text-gold hover:border-gold/60 flex items-center justify-center" aria-label="Previous image"><FaChevronLeft /></button>
-                  <button type="button" onClick={next} className="pointer-events-auto absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-11 h-11 border border-gold/25 bg-black/45 text-textPrimary hover:text-gold hover:border-gold/60 flex items-center justify-center" aria-label="Next image"><FaChevronRight /></button>
+                  <button type="button" onClick={prev} className="pointer-events-auto absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-11 h-11 border border-gold/25 bg-black/50 text-textPrimary hover:text-gold hover:border-gold/60 flex items-center justify-center" aria-label="Previous image"><FaChevronLeft /></button>
+                  <button type="button" onClick={next} className="pointer-events-auto absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-11 h-11 border border-gold/25 bg-black/50 text-textPrimary hover:text-gold hover:border-gold/60 flex items-center justify-center" aria-label="Next image"><FaChevronRight /></button>
                 </>
               )}
 
@@ -71,7 +71,7 @@ export default function ImageLightbox() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
                 transition={{ duration: 0.2 }}
-                className="pointer-events-auto relative w-full h-full max-w-6xl max-h-[82vh] flex items-center justify-center overflow-auto"
+                className="pointer-events-auto relative w-full max-w-6xl flex items-center justify-center overflow-auto"
                 onClick={(e: MouseEvent<HTMLDivElement>) => e.stopPropagation()}
               >
                 {showFallback ? (
@@ -80,12 +80,15 @@ export default function ImageLightbox() {
                     <p className="font-cinzel text-xs tracking-widest uppercase text-textSecondary">Image unavailable</p>
                   </div>
                 ) : (
-                  <div className="relative w-full h-full min-h-[40vh]" style={{ transform: `scale(${zoom})`, transformOrigin: 'center center', transition: prefersReduced ? 'none' : 'transform 160ms ease-out' }}>
+                  <div
+                    className="relative w-full h-[68vh] sm:h-[76vh] md:h-[80vh] max-h-[82vh]"
+                    style={{ transform: `scale(${zoom})`, transformOrigin: 'center center', transition: prefersReduced ? 'none' : 'transform 160ms ease-out' }}
+                  >
                     <Image
                       src={src}
                       alt={title}
                       fill
-                      sizes="100vw"
+                      sizes="(max-width: 768px) 100vw, 1200px"
                       className="object-contain select-none"
                       priority
                       unoptimized={src.startsWith('data:')}
@@ -98,7 +101,7 @@ export default function ImageLightbox() {
             </div>
 
             {images.length > 1 && (
-              <div className="pointer-events-auto px-3 sm:px-6 py-3 border-t border-gold/15 bg-black/35 backdrop-blur-sm overflow-x-auto">
+              <div className="pointer-events-auto px-3 sm:px-6 py-3 border-t border-gold/15 bg-black/45 backdrop-blur-sm overflow-x-auto">
                 <div className="flex gap-2 min-w-max mx-auto w-fit">
                   {images.map((img, i) => (
                     <button key={`${img}-${i}`} type="button" onClick={() => setImageViewerIndex(i)} className={`relative w-14 h-14 sm:w-16 sm:h-16 border overflow-hidden bg-secondary ${i === index ? 'border-gold ring-1 ring-gold/40' : 'border-gold/20 hover:border-gold/50'}`} aria-label={`View image ${i + 1}`}>
