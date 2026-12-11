@@ -11,7 +11,6 @@ import { api } from '@/lib/api'
 import { categories as defaultCategories, normalizeCategoryParam } from '@/lib/utils'
 import { demoByCategory, demoProducts } from '@/lib/categoryCatalog'
 import { staggerContainer } from '@/lib/animations'
-import ImageLightbox from '@/components/ui/ImageLightbox'
 
 const PAGE_SIZE = 24
 
