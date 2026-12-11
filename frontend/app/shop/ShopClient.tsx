@@ -11,6 +11,7 @@ import { api } from '@/lib/api'
 import { categories as defaultCategories, normalizeCategoryParam } from '@/lib/utils'
 import { demoByCategory, demoProducts } from '@/lib/categoryCatalog'
 import { staggerContainer } from '@/lib/animations'
+import ImageLightbox from '@/components/ui/ImageLightbox'
 
 const PAGE_SIZE = 24
 
@@ -118,6 +119,7 @@ export default function ShopClient() {
 
   return (
     <div className="bg-primary">
+      <ImageLightbox />
       <section className="relative h-[42vh] min-h-[280px] max-h-[420px] flex items-center justify-center overflow-hidden border-b border-gold/20">
         <div className="absolute inset-0">
           <AnimatePresence initial={false} mode="sync">

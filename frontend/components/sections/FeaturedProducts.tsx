@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import SectionHeading from '@/components/ui/SectionHeading'
 import ProductCard from '@/components/ui/ProductCard'
+import ImageLightbox from '@/components/ui/ImageLightbox'
 import { Product } from '@/types'
 import { api } from '@/lib/api'
 import { demoProducts } from '@/lib/categoryCatalog'
@@ -33,6 +34,7 @@ export default function FeaturedProducts() {
       viewport={{ once: true, margin: '-80px' }}
       className="py-20 px-4 max-w-7xl mx-auto"
     >
+      <ImageLightbox />
       <SectionHeading title="Featured Pieces" subtitle="Curated Selection" />
       <motion.div
         variants={prefersReduced ? {} : staggerContainer}
